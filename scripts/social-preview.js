@@ -60,6 +60,7 @@ export function resolveContentImage({root,origin,html='',explicit=''}) {
     try { url = new URL(candidate,origin); } catch { continue; }
     if (!['https:','http:'].includes(url.protocol) || /(?:profile|avatar|favicon)/i.test(url.pathname)) continue;
     if (!/\.(?:png|jpe?g|webp|gif)$/i.test(url.pathname)) continue;
+    if (/blur/i.test(url.searchParams.get('type') || '')) continue;
     if (url.origin === origin) {
       let pathname;
       try { pathname = decodeURIComponent(url.pathname).replace(/^\/+/, ''); } catch { continue; }
