@@ -24,7 +24,9 @@ jobs:
         run: bun install --frozen-lockfile
 
       - name: Build static history archive (SSG)
-        run: bun run build
+        run: |
+          bun run build
+          bun run test:social
 
       - name: Deploy to Cloudflare Pages
         env:

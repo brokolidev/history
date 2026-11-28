@@ -1,4 +1,5 @@
 import fs from 'fs';
+import { createSocialCard, resolveContentImage, socialMeta, escapeHtml } from './scripts/social-preview.js';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import frontMatter from 'front-matter';
@@ -402,8 +403,15 @@ async function build() {
   const sourcesList = Array.from(sourcesSet);
   const categoriesList = Array.from(categoriesSet);
 
+  const rootOgImage = createSocialCard({ root: __dirname, origin: 'https://history.brokolidev.com',
+    title: 'History & memories', section: 'The archive', description: 'Past notes, personal stories, and lessons along the way.',
+    date: `${sortedYears.at(-1)} – ${sortedYears[0]}`, accent: '#fcd34d' });
+
   // 1. Generate Individual Standalone Post Pages
   for (const post of posts) {
+    const description = post.excerpt || `${post.category} · ${post.date} · An entry from the ${post.sourceLabel} archive.`;
+    const ogImage = resolveContentImage({root:__dirname,origin:'https://history.brokolidev.com',html:post.html,explicit:post.media[0]?.src || ''})
+      || createSocialCard({root:__dirname,origin:'https://history.brokolidev.com',title:post.title,section:`History / ${post.category}`,description,date:String(post.date),accent:'#fcd34d'});
     const postHtml = `<!DOCTYPE html>
 <html lang="ko" class="h-full antialiased dark">
 <head>
@@ -411,10 +419,11 @@ async function build() {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#09090b">
 
-  <title>${post.title} - History - brokolidev</title>
-  <meta name="title" content="${post.title} - History - brokolidev">
+  <title>${escapeHtml(post.title)} - History - brokolidev</title>
+  <meta name="title" content="${escapeHtml(post.title)} - History - brokolidev">
   <meta name="description" content="${(post.excerpt || '').replace(/"/g, '&quot;')}">
   <link rel="canonical" href="https://history.brokolidev.com/posts/${post.slug}.html">
+  ${socialMeta({title:post.title,description,url:`https://history.brokolidev.com/posts/${post.slug}.html`,image:ogImage,type:'article'})}
 
   ${getFaviconHtml('../')}
 
@@ -497,6 +506,7 @@ async function build() {
 
   <title>History & Memories - brokolidev</title>
   <meta name="title" content="History & Memories - brokolidev">
+  ${socialMeta({title:'History & Memories - brokolidev',description:'Past notes, personal stories, and lessons along the way.',url:'https://history.brokolidev.com/',image:rootOgImage})}
   <meta name="description" content="Personal history archive, past memories, essays, and photos from Naver Blog, Facebook, and more by Ted Choi.">
   <link rel="canonical" href="https://history.brokolidev.com/">
 
@@ -587,6 +597,7 @@ async function build() {
 
                 <div class="history-content">
                   <div class="history-meta-strip">
+                    <a href="/posts/${post.slug}.html" class="permalink-btn" aria-label="Open this entry for sharing">Open / share entry</a>
                     <div>
                       <span>Date: <strong>${post.date}</strong></span>
                       <span style="margin: 0 0.5rem; opacity: 0.5;">•</span>
@@ -635,7 +646,7 @@ async function build() {
 </body>
 </html>`;
 
-  fs.writeFileSync(path.join(DIST_DIR, 'index.html'), timelineHtml, 'utf-8');
+  fs.writeFileSync(path.join(DIST_DIR, 'index.html'), timelineHtml.replace(/^[ \t]+$/gm, ''), 'utf-8');
   if (!fs.existsSync(path.join(DIST_DIR, 'css'))) fs.mkdirSync(path.join(DIST_DIR, 'css'), { recursive: true });
   if (!fs.existsSync(path.join(DIST_DIR, 'js'))) fs.mkdirSync(path.join(DIST_DIR, 'js'), { recursive: true });
   fs.copyFileSync(path.join(__dirname, 'src', 'css', 'style.css'), path.join(DIST_DIR, 'css', 'style.css'));
@@ -645,7 +656,7 @@ async function build() {
   if (!fs.existsSync(path.join(__dirname, 'js'))) fs.mkdirSync(path.join(__dirname, 'js'), { recursive: true });
   fs.copyFileSync(path.join(__dirname, 'src', 'css', 'style.css'), path.join(__dirname, 'css', 'style.css'));
   fs.copyFileSync(path.join(__dirname, 'src', 'js', 'main.js'), path.join(__dirname, 'js', 'main.js'));
-  fs.writeFileSync(path.join(__dirname, 'index.html'), timelineHtml, 'utf-8');
+  fs.writeFileSync(path.join(__dirname, 'index.html'), timelineHtml.replace(/^[ \t]+$/gm, ''), 'utf-8');
 
   copyDirRecursive(PUBLIC_DIR, DIST_DIR);
   copyDirRecursive(PUBLIC_DIR, __dirname);
