@@ -166,6 +166,9 @@ function getHeaderHtml(rootPrefix = '') {
 
         <!-- Seamless Navigation Links & Theme Toggle -->
         <nav class="header-nav">
+          <a href="https://brokolidev.com/soccer" class="nav-tab-inactive">
+            <span>Soccer</span>
+          </a>
           <a href="https://brokolidev.com/utils" class="nav-tab-inactive">
             <span class="nav-tab-with-icon"><span>Utils</span><span class="nav-icon-bolt">⚡</span></span>
           </a>
